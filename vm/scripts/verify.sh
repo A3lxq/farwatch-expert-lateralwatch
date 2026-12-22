@@ -36,12 +36,12 @@ print(f'HLC{{{d[:10]}}}')")
 }
 
 echo "== Deriving answers from the served firewall.log, like a real analyst would =="
-SSH "curl -s http://localhost:5000/conn.log" | python3 "$(dirname "$0")/derive_answers.py" > /tmp/farwatch-answers.json
-cat /tmp/farwatch-answers.json
+SSH "curl -s http://localhost:5000/conn.log" | python3 "$(dirname "$0")/derive_answers.py" > /tmp/farwatch-answers-farwatch-expert-lateralwatch.json
+cat /tmp/farwatch-answers-farwatch-expert-lateralwatch.json
 
 for n in $(seq 1 10); do
-  ANSWER=$(python3 -c "import json; print(json.load(open('/tmp/farwatch-answers.json'))['$n'])")
-  FLAG=$(SSH "curl -s -X POST --data-urlencode 'answer=$ANSWER' http://localhost:5000/answer/$n" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('flag','MISSING'))")
+  ANSWER=$(python3 -c "import json; print(json.load(open('/tmp/farwatch-answers-farwatch-expert-lateralwatch.json'))['$n'])")
+  FLAG=$(printf '%s' "$ANSWER" | SSH "ANSWER=\$(cat); curl -s -X POST --data-urlencode \"answer=\$ANSWER\" http://localhost:5000/answer/$n" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('flag','MISSING'))")
   check "$n" "$FLAG"
 done
 
